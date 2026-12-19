@@ -1,7 +1,7 @@
+import heapq
 from copy import deepcopy
-from graph import Edge, Graph, Vertex, initialize_single_source, relax
 
-import heapq, sys
+from graph import Edge, Graph, Vertex, initialize_single_source, relax
 
 
 def bellman_ford(graph, s):
