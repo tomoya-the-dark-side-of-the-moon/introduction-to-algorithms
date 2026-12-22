@@ -12,7 +12,7 @@ func fordFulkerson(graph *Graph) {
 		fmt.Println("--- breadth first search ---")
 		graph.BreadthFirstSearch(residualNetwork)
 
-		existsAugmentingPath, augmentingPath, newFlow := graph.existsAugmentingPath(graph.vertices["s"], graph.vertices["t"])
+		existsAugmentingPath, augmentingPath, newFlow := graph.ExistsAugmentingPath(graph.vertices["s"], graph.vertices["t"])
 		if !existsAugmentingPath {
 			break
 		}
@@ -22,7 +22,8 @@ func fordFulkerson(graph *Graph) {
 			fmt.Printf("%s -> %s / %d -> %d\n", edge.start, edge.finish, edge.flow, newFlow)
 		}
 
-		break
+		fmt.Println("--- push flow ---")
+		graph.PushFlow(augmentingPath, newFlow)
 	}
 }
 
@@ -55,4 +56,15 @@ func main() {
 
 	fmt.Println("--- Ford-Fulkerson method ---")
 	fordFulkerson(graph)
+
+	fmt.Println("--- result ---")
+	totalFlow := 0
+	for _, edge := range graph.edges {
+		fmt.Printf("%s -> %s flow = %d residual capacity = %d\n", edge.start, edge.finish, edge.flow, edge.residualCapacity)
+
+		if edge.finish == "t" {
+			totalFlow += edge.flow
+		}
+	}
+	fmt.Printf("total flow = %d\n", totalFlow)
 }

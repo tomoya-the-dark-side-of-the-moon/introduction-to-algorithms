@@ -109,7 +109,7 @@ func (graph *Graph) BreadthFirstSearch(residualNetwork map[string][]*Edge) {
 	}
 }
 
-func (graph *Graph) existsAugmentingPath(s, t *Vertex) (bool, []*Edge, int) {
+func (graph *Graph) ExistsAugmentingPath(s, t *Vertex) (bool, []*Edge, int) {
 	augmentingPath := make([]*Edge, 0)
 	newFlow := math.MaxInt64
 	p := t
@@ -122,7 +122,15 @@ func (graph *Graph) existsAugmentingPath(s, t *Vertex) (bool, []*Edge, int) {
 	return p == s, augmentingPath, newFlow
 }
 
-func (graph *Graph) pushFlow(newFlow int) {
+func (graph *Graph) PushFlow(augmentingPath []*Edge, newFlow int) {
+	for _, edge := range augmentingPath {
+		fmt.Printf("%s -> %s: now flow = %d -> new flow = %d\n", edge.start, edge.finish, edge.flow, edge.flow+newFlow)
+		edge.flow = edge.flow + newFlow
+		edge.residualCapacity = edge.capacity - edge.flow
+		fmt.Printf("%s -> %s: now flow = %d -> new flow = %d\n", edge.finish, edge.start, edge.flow, edge.flow-newFlow)
+		reversedEdge := graph.edgesMap[fmt.Sprintf("%s-%s", edge.finish, edge.start)]
+		reversedEdge.flow = reversedEdge.flow - newFlow
+	}
 }
 
 func (graph *Graph) PrintGraph() {
