@@ -1,5 +1,5 @@
 <?php
-function insertion_sort(array &$data): void
+function insertionSort(array &$data): void
 {
     for ($j = 1; $j < count($data); $j++) {
         $key = $data[$j];
@@ -22,7 +22,7 @@ echo "--- before ---\n";
 echo json_encode($data), PHP_EOL;
 
 echo "--- sort ---\n";
-insertion_sort($data);
+insertionSort($data);
 
 echo "--- after ---\n";
 echo json_encode($data), PHP_EOL;
