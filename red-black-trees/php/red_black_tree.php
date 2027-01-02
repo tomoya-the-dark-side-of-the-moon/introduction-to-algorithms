@@ -94,7 +94,7 @@ class Tree
         $this->fixAfterInsertion($z);
     }
 
-    private function fixAfterInsertion(?Entry $z): void
+    private function fixAfterInsertion(Entry $z): void
     {
         while ($z->parent->color == Color::Red) {
             if ($z->parent == $z->parent->parent->left) {
@@ -143,21 +143,21 @@ class Tree
         $this->root->color = Color::Black;
     }
 
-    public function getEntry(int $key): ?Entry
+    public function getEntry(int $key): Entry
     {
         $p = $this->root;
-        while ($p != null && $p->key != $key) {
+        while ($p != nil() && $p->key != $key) {
             $p = $key < $p->key ? $p->left : $p->right;
         }
 
         return $p;
     }
 
-    public function successor(Entry $z): ?Entry
+    public function successor(Entry $z): Entry
     {
-        if ($z->right != null) {
+        if ($z->right != nil()) {
             $p = $z->right;
-            while ($p->left != null) {
+            while ($p->left != nil()) {
                 $p = $p->left;
             }
 
@@ -165,7 +165,7 @@ class Tree
         } else {
             $p = $z;
             $q = $p->parent;
-            while ($q != null && $p == $q->right) {
+            while ($q != nil() && $p == $q->right) {
                 $p = $q;
                 $q = $q->parent;
             }
@@ -178,29 +178,114 @@ class Tree
     {
         $this->size--;
 
-        if ($z->left == null) {
+        $y = $z;
+        $colorOfY = $y->color;
+        $x = null;
+
+        if ($z->left == nil()) {
+            $x = $z->right;
             $this->transplant($z, $z->right);
-        } else if ($z->right == null) {
+        } else if ($z->right == nil()) {
+            $x = $z->left;
             $this->transplant($z, $z->left);
         } else {
             $y = $this->successor($z);
-            if ($y->parent != $z) {
+            $colorOfY = $y->color;
+            $x = $y->right;
+
+            if ($y != $z->right) {
                 $this->transplant($y, $y->right);
                 $y->right = $z->right;
                 $y->right->parent = $y;
+            } else {
+                $x->parent = $y;
             }
 
             $this->transplant($z, $y);
             $y->left = $z->left;
             $y->left->parent = $y;
+            $y->color = $z->color;
+         }
+
+         if ($colorOfY == Color::Black) {
+             $this->fixAfterDeletion($x);
          }
 
         $z = null;
     }
 
-    private function transplant(?Entry $x, ?Entry $y): void
+    private function fixAfterDeletion(Entry $x): void
     {
-        if ($x->parent == null) {
+        while ($x != $this->root && $x->color == Color::Black) {
+            if ($x == $x->parent->left) {
+                $w = $x->parent->right;
+                if ($w->color == Color::Red) {
+                    // case 1
+                    $x->parent->color = Color::Red;
+                    $w->color = Color::Black;
+                    $this->rotateLeft($x->parent);
+                    $w = $x->parent->right;
+                }
+
+                if ($w->left->color == Color::Black && $w->right->color == Color::Black) {
+                    // case 2
+                    $w->color = Color::Red;
+                    $x = $x->parent;
+                } else {
+                    if ($w->right->color == Color::Black) {
+                        // case 3
+                        $w->left->color = Color::Black;
+                        $w->color = Color::Red;
+                        $this->rotateRight($w);
+                        $w = $x->parent->right;
+                    }
+
+                    // case 4
+                    $w->color = $x->parent->color;
+                    $x->parent->color = Color::Black;
+                    $w->right->color = Color::Black;
+                    $this->rotateLeft($x->parent);
+                    $x = $this->root;
+                }
+            } else {
+                $w = $x->parent->left;
+                if ($w->color == Color::Red) {
+                    // case 1
+                    $x->parent->color = Color::Red;
+                    $w->color = Color::Black;
+                    $this->rotateRight($x->parent);
+                    $w = $x->parent->left;
+                }
+
+                if ($w->right->color == Color::Black && $w->left->color == Color::Black) {
+                    // case 2
+                    $w->color = Color::Red;
+                    $x = $x->parent;
+                } else {
+                    if ($w->left->color == Color::Black) {
+                        // case 3
+                        $w->right->color = Color::Black;
+                        $w->color = Color::Red;
+                        $this->rotateLeft($w);
+                        $w = $x->parent->left;
+                    }
+
+                    // case 4
+                    $w->color = $x->parent->color;
+                    $x->parent->color = Color::Black;
+                    $w->left->color = Color::Black;
+                    $this->rotateRight($x->parent);
+                    $x = $this->root;
+                }
+            }
+        }
+
+        $x->color = Color::Black;
+    }
+
+    private function transplant(Entry $x, Entry $y): void
+    {
+        if ($x->parent == nil()) {
             $this->root = $y;
         } else if ($x == $x->parent->left) {
             $x->parent->left = $y;
@@ -208,9 +293,7 @@ class Tree
             $x->parent->right = $y;
         }
 
-        if ($y != null) {
-            $y->parent = $x->parent;
-        }
+        $y->parent = $x->parent;
     }
 
     public function printTree(): void
@@ -248,7 +331,7 @@ class Tree
         return $this->getHeightInternal($this->root);
     }
 
-    private function getHeightInternal(?Entry $r): int
+    private function getHeightInternal(Entry $r): int
     {
         if ($r == nil()) {
             return -1;
@@ -260,7 +343,7 @@ class Tree
         return ($heightOfLeft > $heightOfRight) ? $heightOfLeft + 1 : $heightOfRight + 1;
     }
 
-    private function rotateLeft(?Entry $x): void
+    private function rotateLeft(Entry $x): void
     {
         $y = $x->right;
 
@@ -282,7 +365,7 @@ class Tree
         $x->parent = $y;
     }
 
-    private function rotateRight(?Entry $x): void
+    private function rotateRight(Entry $x): void
     {
         $y = $x->left;
 
@@ -308,6 +391,16 @@ class Tree
 
 $t = new Tree();
 
+// reference: https://pages.cs.wisc.edu/~tomer/
+$t->put(new Entry(2));
+$t->put(new Entry(1));
+$t->put(new Entry(4));
+$t->put(new Entry(5));
+$t->put(new Entry(9));
+$t->put(new Entry(3));
+$t->put(new Entry(6));
+$t->put(new Entry(7));
+
 while (true) {
     echo "1:put 2:remove 3:print 4:successor > ";
     $op = (int) rtrim(fgets(STDIN), "\r\n");
@@ -322,7 +415,7 @@ while (true) {
         $key = (int) rtrim(fgets(STDIN), "\r\n");
 
         $z = $t->getEntry($key);
-        if ($z == null) {
+        if ($z == nil()) {
             echo "$key is not found in the tree.", PHP_EOL;
         } else {
             $t->remove($z);
@@ -334,11 +427,11 @@ while (true) {
         $key = (int) rtrim(fgets(STDIN), "\r\n");
 
         $z = $t->getEntry($key);
-        if ($z == null) {
+        if ($z == nil()) {
             echo "$key is not found in the tree.", PHP_EOL;
         } else {
             $succ = $t->successor($z);
-            if ($succ == null) {
+            if ($succ == nil()) {
                 echo "successor is null.", PHP_EOL;
             } else {
                 echo "successor = $succ->key", PHP_EOL;
